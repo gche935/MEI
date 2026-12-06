@@ -35,7 +35,7 @@ LGCompareLoadings(
 
 \item{no.waves}{Number of waves for comparisons.}
 
-\item{Bootstrap}{Number of bootstrap samples, must be between 500 and 10,000. If not specified, 1 million Monte Carlo simulated samples (default) will be used.}
+\item{Bootstrap}{Number of bootstrap samples, must be between 500 and 10,000. If not specified, 2 million Monte Carlo simulated samples (default) will be used.}
 
 \item{Type1}{Overall Type I error rate (default is 0.05) for identifying non-invariant items in the List and Delete method.}
 

@@ -242,7 +242,7 @@ Full_MEI <- function(model, data.source, Groups, Cluster="NULL", correct.cfi=TRU
 #' @param data.source A data frame containing the observed variables used in the model.
 #' @param Groups Grouping variable for cross-group comparisons.
 #' @param Cluster Cluster variable for nested data. The Monte Carlo simulation method should be used for nested data.
-#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 1 million Monte Carlo simulated samples (default) will be used.
+#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 2 million Monte Carlo simulated samples (default) will be used.
 #' @param Type1 Overall Type I error rate (default is 0.05) for identifying non-invariant items in the List and Delete method.
 #' @param Type1Adj Adjustment of Type I error rate for multiple tests for each construct. Default is Possible False Discovery Rate (PFDR = Type I error rate/No. of freely estimated factor loadings/intercepts across all groups), can also use (BON)ferroni adjustment (Type I error rate/No. of pairwise comparisons), or "NULL".
 #' @param BMSC Best Model Selection Criterion used to select among models with the same number of estimated parameters. "ChiSquare" = minimum Chi-Square value, "CFI" = maximum CFI value, "RMSEA" = minimum RMSEA value, and "SRMR" = minimum SRMR value (default).
@@ -1771,7 +1771,7 @@ CompareLoadings <- function(model, data.source, Groups, Cluster="NULL", Bootstra
 #' @param data.source A data frame containing the observed variables used in the model.
 #' @param Groups Grouping variable for cross-group comparisons.
 #' @param Cluster Cluster variable for nested data. The Monte Carlo simulation method should be used for nested data.
-#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 1 million Monte Carlo simulated samples (default) will be used.
+#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 2 million Monte Carlo simulated samples (default) will be used.
 #' @param Type1 Overall Type I error rate (default is 0.05) for identifying non-invariant items in the List and Delete method.
 #' @param Type1Adj Adjustment of Type I error rate for multiple tests for each construct. Default is Possible False Discovery Rate (PFDR = Type I error rate/No. of freely estimated factor loadings/intercepts across all groups), can also use (BON)ferroni adjustment (Type I error rate/No. of pairwise comparisons), or "NULL".
 #' @param BMSC Best Model Selection Criterion used to select among models with the same number of estimated parameters. "ChiSquare" = minimum Chi-Square value, "CFI" = maximum CFI value, "RMSEA" = minimum RMSEA value, and "SRMR" = minimum SRMR value (default).
@@ -3947,11 +3947,9 @@ CompareMeans <- function(model.PMI, data.source, Groups, Cluster="NULL", Bootstr
 #' @param data.source A data frame containing the observed variables used in the model.
 #' @param Groups Grouping variable for cross-group comparisons.
 #' @param Cluster Cluster variable for nested data. The Monte Carlo simulation method should be used for nested data.
-#' @param Bootstrap Number of bootstrap samples, must be between 500 and 5,000. If not specified, 1 million Monte Carlo simulated samples (default) will be used.
+#' @param Bootstrap Number of bootstrap samples, must be between 500 and 5,000. If not specified, 2 million Monte Carlo simulated samples (default) will be used.
 #'
-
 #' @return Estimates and confidence intervals for defined parameters in each group and comparisons of defined parameters across groups.
-#' @keywords internal
 #' @export
 #' @examples
 #'
@@ -5194,7 +5192,7 @@ MLCompareLoadings <- function(model, data.source, mL2.variables=NULL, Cluster="N
 #' @param data.source A data frame containing the observed variables used in the model.
 #' @param no.waves Number of waves for comparisons.
 #' @param Cluster Cluster variable for nested data. The Monte Carlo simulation method should be used for nested data.
-#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 1 million Monte Carlo simulated samples (default) will be used.
+#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 2 million Monte Carlo simulated samples (default) will be used.
 #' @param Type1 Overall Type I error rate (default is 0.05) for identifying non-invariant items in the List and Delete method.
 #' @param Type1Adj Adjustment of Type I error rate for multiple tests for each construct. Default is Possible False Discovery Rate (PFDR = Type I error rate/No. of freely estimated factor loadings/intercepts across all waves), can also use (BON)ferroni adjustment (Type I error rate/No. of pairwise comparisons), or "NULL".
 #' @param BMSC Best Model Selection Criterion used to select among models with the same number of estimated parameters. "ChiSquare" = minimum Chi-Square value, "CFI" = maximum CFI value, "RMSEA" = minimum RMSEA value, and "SRMR" = minimum SRMR value (default).
@@ -6030,7 +6028,7 @@ LGCompareLoadings <- function(model, data.source, Cluster="NULL", no.waves=3, Bo
 #' @param data.source A data frame containing the observed variables used in the model.
 #' @param no.waves Number of waves for comparisons.
 #' @param Cluster Cluster variable for nested data. The Monte Carlo simulation method should be used for nested data.
-#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 1 million Monte Carlo simulated samples (default) will be used.
+#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 2 million Monte Carlo simulated samples (default) will be used.
 #' @param Type1 Overall Type I error rate (default is 0.05) for identifying non-invariant items in the List and Delete method.
 #' @param Type1Adj Adjustment of Type I error rate for multiple tests for each construct. Default is Possible False Discovery Rate (PFDR = Type I error rate/No. of freely estimated factor loadings/intercepts across all waves), can also use (BON)ferroni adjustment (Type I error rate/No. of pairwise comparisons), or "NULL".
 #' @param BMSC Best Model Selection Criterion used to select among models with the same number of estimated parameters. "ChiSquare" = minimum Chi-Square value, "CFI" = maximum CFI value, "RMSEA" = minimum RMSEA value, and "SRMR" = minimum SRMR value (default).
@@ -7307,7 +7305,7 @@ LGCompareMeans <- function(model.PMI, data.source, Cluster="NULL", no.waves=3, B
 #' @param model User-specified measurement model.
 #' @param data.source A data frame containing the observed variables used in the model.
 #' @param Cluster Cluster variable for nested data. The Monte Carlo simulation method should be used for nested data.
-#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 1 million Monte Carlo simulated samples (default) will be used.
+#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 2 million Monte Carlo simulated samples (default) will be used.
 #' @param Type1 Overall Type I error rate (default is 0.05) for identifying non-invariant items in the List and Delete method.
 #' @param Type1Adj Adjustment of Type I error rate for multiple tests for each construct. Default is Possible False Discovery Rate (PFDR = Type I error rate/No. of freely estimated factor loadings/intercepts across all waves), can also use (BON)ferroni adjustment (Type I error rate/No. of pairwise comparisons), or "NULL".
 #' @param BMSC Best Model Selection Criterion used to select among models with the same number of estimated parameters. "ChiSquare" = minimum Chi-Square value, "CFI" = maximum CFI value, "RMSEA" = minimum RMSEA value, and "SRMR" = minimum SRMR value (default).
@@ -8117,7 +8115,7 @@ PAIRCompareLoadings <- function(model, data.source, Cluster="NULL", Bootstrap=0,
 #' @param model.PMI Partial metric invariance model (PMI.Model.R from PAIRCompareLoadings() or user-specified).
 #' @param data.source A data frame containing the observed variables used in the model.
 #' @param Cluster Cluster variable for nested data. The Monte Carlo simulation method should be used for nested data.
-#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 1 million Monte Carlo simulated samples (default) will be used.
+#' @param Bootstrap Number of bootstrap samples, must be between 500 and 10,000. If not specified, 2 million Monte Carlo simulated samples (default) will be used.
 #' @param Type1 Overall Type I error rate (default is 0.05) for identifying non-invariant items in the List and Delete method.
 #' @param Type1Adj Adjustment of Type I error rate for multiple tests for each construct. Default is Possible False Discovery Rate (PFDR = Type I error rate/No. of freely estimated factor loadings/intercepts across all waves), can also use (BON)ferroni adjustment (Type I error rate/No. of pairwise comparisons), or "NULL".
 #' @param BMSC Best Model Selection Criterion used to select among models with the same number of estimated parameters. "ChiSquare" = minimum Chi-Square value, "CFI" = maximum CFI value, "RMSEA" = minimum RMSEA value, and "SRMR" = minimum SRMR value (default).

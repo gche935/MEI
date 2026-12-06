@@ -31,7 +31,7 @@ CompareParameters(
 
 \item{Cluster}{Cluster variable for nested data. The Monte Carlo simulation method should be used for nested data.}
 
-\item{Bootstrap}{Number of bootstrap samples, must be between 500 and 5,000. If not specified, 1 million Monte Carlo simulated samples (default) will be used.}
+\item{Bootstrap}{Number of bootstrap samples, must be between 500 and 5,000. If not specified, 2 million Monte Carlo simulated samples (default) will be used.}
 
 \item{model.PATH}{model with defined parameters.}
 }
