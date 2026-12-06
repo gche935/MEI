@@ -3985,18 +3985,15 @@ CompareMeans <- function(model.PMI, data.source, Groups, Cluster="NULL", Bootstr
 #' # -- Run function CompareParameters using  Monte Carlo simulation -- #
 #' CompareParameters(PMI.Model.R, model.DP, Example.A, Groups = "Region")
 #'
-CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluster="NULL", Bootstrap=0) {
+CompareParameters <- function(model.PMI, model.DP, data.source, Groups, Cluster="NULL", Bootstrap=0) {
 
   #  model.PMI <- PMI.Model.R
-  #  model.PATH <- model.DP
+  #  model.DP <- model.DP
   #  Bootstrap = 2000 # Number of bootstrap samples
   #  data.source = Example.A
   #  Groups = "country"
   #  Cluster="NULL"
 
-  model.SEM <- rbind(model.PMI, model.PATH)
-
-  arg1_char <- deparse(substitute(model.SEM))
   arg2_char <- deparse(substitute(data.source))
   arg3_char <- deparse(substitute(Groups))
 
@@ -4012,7 +4009,36 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
     TYPE = "MonteCarlo"
   }
 
-  count.tx <- 0
+  no.group <- length(unique(data.source[, Groups]))  # Number of groups #
+
+
+  ## ========= Create New Model with Defined Parameters for Each Group ======== ##
+
+  est <- lavaan::lavaanify(model.DP)
+  est.S <- est[est$user == 1 & est$op != ":=",]
+  est.DP <- est[est$user == 1 & est$op == ":=",]
+
+  model.DP.full <- matrix("", nrow = 0, ncol = 1)
+  model.DP.full[1] <- "model.DP.new <- '"
+  for (i in 1:nrow(est.S)) {
+    B <- paste0("GP", 1:no.group, est.S[i, "label"], collapse = ", ")
+    model.DP.full <- rbind(model.DP.full, paste0(est.S[i,"lhs"], " ", est.S[i, "op"], " c(", B, ")*", est.S[i, "rhs"]))
+  }
+  label_par <- est.S[, "label"] # labelled parameters
+  pattern <- paste0("\\b(", paste(label_par, collapse = "|"), ")\\b")
+  for (i in 1:no.group) {
+    for (j in 1:nrow(est.DP)) {
+      text <- est.DP[j, "rhs"]
+      matches <- label_par[sapply(label_par, grepl, x = text, fixed = TRUE)]
+      new_text <- paste0("GP", i, est.DP[j, "lhs"], " := ", gsub(pattern, paste0("GP", i, "\\1"), text))
+      model.DP.full <- rbind(model.DP.full, new_text)
+    }
+  }
+  model.DP.full <- rbind(model.DP.full, "'")
+  eval(parse(text = model.DP.full))
+
+  model.SEM <- rbind(model.PMI, model.DP.new)
+
 
 
   ## ========== Run model.SEM ========== ##
@@ -4021,7 +4047,7 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
                                                   data.source,
                                                   group = Groups,
                                                   missing = 'fiml',
-                                                  #     auto.fix.first = FALSE,
+                                                  auto.fix.first = FALSE,
                                                   #     marker.int.zero = TRUE,
                                                   #     meanstructure = T,
                                                   information = 'observed',
@@ -4031,7 +4057,7 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
                                                   data.source,
                                                   group = Groups,
                                                   missing = 'fiml',
-                                                  #     auto.fix.first = FALSE,
+                                                  auto.fix.first = FALSE,
                                                   #     marker.int.zero = TRUE,
                                                   #     meanstructure = T,
                                                   information = 'observed',
@@ -4039,117 +4065,10 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
                                                   estimator = 'MLR'))
   }  # end Cluster
 
-  ## Request summary outputs
-  #$  print(lavaan::summary(SEM.Model.fit, fit_measures = T, standardized = T, rsq = T))
-
-  ## ===== End (Run model.SEM) ===== ##
-
-  no.group <- lavInspect(SEM.Model.fit, "ngroups")  # Number of groups #
-  group.names <<- lavInspect(SEM.Model.fit, "group.label")
-
-
-  ## ========= Create New Model with Defined Parameters for Each Group ======== ##
-
-  est <- parameterEstimates(SEM.Model.fit)
-  est <- est[est[, "op"] == "~",]  ## Subset of Data
-  par.label <- unique(est[, "label"])
-  #$ length(par.label)
-
-  DP <- parameterEstimates(SEM.Model.fit)
-  DP <- DP[DP[, "op"] == ":=",]  ## Subset of Data
-  DP.name <- DP[, "lhs"]
-  no.DP <- length(DP.name) # Number of defined parameters
-
-  sc <- capture.output(cat(model.SEM)) # Change model to vector with row numbers
-  LDP <- grep(":=", sc) # Rows with Defined Parameters
-  ODP <- sc[LDP] # Extract the Defined Parameters
-
-  Model.wo.DP <- sc # Model without defined parameters
-  Model.wo.DP <- Model.wo.DP[-c(LDP)]
-  #$ cat(Model.wo.DP)
-
-  for (m in 1: length(par.label)) {
-    A <- par.label[m]
-    B <- ""
-    for (n in 1: no.group) {
-      if (n == 1) {
-        B <- paste0(B, "c(GP", n, A,",")
-      } else if (n == no.group) {
-        B <- paste0(B, "GP", n, A,")")
-      } else {
-        B <- paste0(B, "GP", n, A, ",")
-      }
-    }
-    Model.wo.DP <- gsub(A, B, Model.wo.DP)
-  }
-  for (i in 1:length(Model.wo.DP)) { Model.wo.DP[i] <- paste0(Model.wo.DP[i], " \n") }
-  #$ cat(Model.wo.DP)
-
-  sc <- capture.output(cat(model.SEM))
-  LDP <- grep(":=", sc)
-  ODP <- sc[LDP]
-  NDP <- ODP
-  for (n in 1: (no.group-1)) {NDP <- rbind(NDP, ODP)}
-
-  for (n in 1: no.group) {
-    for (m in 1: length(par.label)) {
-      A <- par.label[m]
-      B <- ""
-      B <- paste0(B, "GP", n, A)
-      NDP[n,] <- gsub(A, B, NDP[n,])
-    } # end loop m
-    for (p in 1:length(DP.name)) {
-      A <- DP.name[p]
-      B <- ""
-      B <- paste0(B, "GP", n, A)
-      NDP[n,] <- gsub(A, B, NDP[n,])
-    } # end loop p
-  } # end loop n
-
-  k <- length(Model.wo.DP)
-  for (i in 1:no.group) {
-    for (j in 1:length(LDP)) {
-      Model.wo.DP[k+1] <- paste0(NDP[i,j], "\n")
-      k <- k + 1
-    } # end loop j
-  } # end loop i
-
-  Model.DP.1 <- paste0("Model.DP <- ' \n")  # Model.DP is the revised Model
-  for (i in 1:length(Model.wo.DP)) {Model.DP.1 <- paste0(Model.DP.1, Model.wo.DP[i])}
-  Model.DP.1 <- paste0(Model.DP.1, "'", "\n")
-
-  eval(parse(text = Model.DP.1))
-  model.SEM <- Model.DP
-
-  ## ================ ##
-
-  ## ========== Run model.SEM ========== ##
-  if (Cluster == "NULL") {
-    SEM.Model.fit <- lavaan::sem(model.SEM,
-                                 data.source,
-                                 group = Groups,
-                                 missing = 'fiml',
-                                 auto.fix.first = FALSE,
-                                 #     marker.int.zero = TRUE,
-                                 #     meanstructure = T,
-                                 information = 'observed',
-                                 estimator = 'MLR')
-  } else {
-    SEM.Model.fit <- lavaan::sem(model.SEM,
-                                 data.source,
-                                 group = Groups,
-                                 missing = 'fiml',
-                                 auto.fix.first = FALSE,
-                                 #     marker.int.zero = TRUE,
-                                 #     meanstructure = T,
-                                 information = 'observed',
-                                 cluster=Cluster,
-                                 estimator = 'MLR')
-  }  # end Cluster
-
 
   ## Request summary outputs
   print(lavaan::summary(SEM.Model.fit, fit_measures = T, standardized = T, rsq = T))
+  group.names <<- lavInspect(SEM.Model.fit, "group.label")
 
   SEM.Model.fit <<- SEM.Model.fit # Save SEM.Model.fit to Global Environment
 
@@ -4202,7 +4121,7 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
 
   } ## end MonteCarlo or Bootstrap
 
-
+  DP.name <- est.DP[, "lhs"]
 
   ## === Calculate Estimated (dfE) and Bootstrapped (dfB) Defined Parameters === ##
 
@@ -4216,13 +4135,13 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
   df1 <- "dfE <- data.frame("  # data.frame for estimated parameters
   df2 <- "dfB <- data.frame("  # data.frame for bootstrapped parameters
   for (n in 1: no.group) {
-    for (m in 1: length(par.label)) {
+    for (m in 1: length(label_par)) {
       if (n == 1 & m == 1) {
-        df1 <- paste0(df1, "par.est['GP", n, par.label[m],"']")
-        df2 <- paste0(df2, "bootcoef[,'GP", n, par.label[m],"']")
+        df1 <- paste0(df1, "par.est['GP", n, label_par[m],"']")
+        df2 <- paste0(df2, "bootcoef[,'GP", n, label_par[m],"']")
       } else {
-        df1 <- paste0(df1, ",", "par.est['GP", n, par.label[m],"']")
-        df2 <- paste0(df2, ",", "bootcoef[,'GP", n, par.label[m],"']")
+        df1 <- paste0(df1, ",", "par.est['GP", n, label_par[m],"']")
+        df2 <- paste0(df2, ",", "bootcoef[,'GP", n, label_par[m],"']")
       }
     }
   }
@@ -4235,18 +4154,18 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
   # Rename columns in dfE #
   k <- 1
   for (n in 1: no.group) {
-    for (m in 1: length(par.label)) {
-      names(dfE)[k] <- paste0("GP", n, par.label[m])
-      colnames(dfB)[k] <- paste0("GP", n, par.label[m])
+    for (m in 1: length(label_par)) {
+      names(dfE)[k] <- paste0("GP", n, label_par[m])
+      colnames(dfB)[k] <- paste0("GP", n, label_par[m])
       k <- k + 1
     } # end loop m
   } # end loop n
 
   k <- 1
   for (n in 1: no.group) {
-    for (p in 1:length(DP.name)) {
-      for (m in 1: length(par.label)) {
-        A <- paste0("GP", n, par.label[m])
+    for (p in 1:nrow(est.DP)) {
+      for (m in 1: length(label_par)) {
+        A <- paste0("GP", n, label_par[m])
         E <- paste0("dfE['",A,"']")
         B <- paste0("dfB['",A,"']")
         EDP[k] <- gsub(A, E, EDP[k])
@@ -4264,7 +4183,7 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
   } # end loop n
 
   # Calculate Defined Parameters #
-  for (n in 1: (length(DP.name)*no.group)) {
+  for (n in 1: (nrow(est.DP)*no.group)) {
     eval(parse(text = EDP[n])) # Estimated
     eval(parse(text = BDP[n])) # Bootstrapped
   } # end loop n
@@ -4273,30 +4192,30 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
   ## === Finish Calculation === ##
 
 
-  Final.DP <- matrix(0, length(DP.name), no.group) # Create sample defined parameter matrix
-  LL99.DP <- matrix(0, length(DP.name), no.group) # Create 99% CI Lower Limit
-  LL95.DP <- matrix(0, length(DP.name), no.group) # Create 95% CI Lower Limit
-  LL90.DP <- matrix(0, length(DP.name), no.group) # Create 90% CI Lower Limit
-  UL99.DP <- matrix(0, length(DP.name), no.group) # Create 99% CI Upper Limit
-  UL95.DP <- matrix(0, length(DP.name), no.group) # Create 95% CI Upper Limit
-  UL90.DP <- matrix(0, length(DP.name), no.group) # Create 90% CI Upper Limit
+  Final.DP <- matrix(0, nrow(est.DP), no.group) # Create sample defined parameter matrix
+  LL99.DP <- matrix(0, nrow(est.DP), no.group) # Create 99% CI Lower Limit
+  LL95.DP <- matrix(0, nrow(est.DP), no.group) # Create 95% CI Lower Limit
+  LL90.DP <- matrix(0, nrow(est.DP), no.group) # Create 90% CI Lower Limit
+  UL99.DP <- matrix(0, nrow(est.DP), no.group) # Create 99% CI Upper Limit
+  UL95.DP <- matrix(0, nrow(est.DP), no.group) # Create 95% CI Upper Limit
+  UL90.DP <- matrix(0, nrow(est.DP), no.group) # Create 90% CI Upper Limit
 
   colnames(Final.DP) <- paste0(" Group ", lavInspect(SEM.Model.fit, "group.label"), "   ")
   rownames(Final.DP) <- paste0(" Defined Parameter ", DP.name, "   ")
   for (i in 1: no.group) {
-    for (j in 1: length(DP.name)) {
-      Final.DP[j,i] <- as.numeric(dfE[no.group*length(par.label)+(i-1)*length(DP.name)+j])
-      LL99.DP[j,i] <- round(quantile(dfB[, no.group*length(par.label)+(i-1)*length(DP.name)+j],c(0.005), na.rm = TRUE), digits=4)
-      LL95.DP[j,i] <- round(quantile(dfB[, no.group*length(par.label)+(i-1)*length(DP.name)+j],c(0.025), na.rm = TRUE), digits=4)
-      LL90.DP[j,i] <- round(quantile(dfB[, no.group*length(par.label)+(i-1)*length(DP.name)+j],c(0.05), na.rm = TRUE), digits=4)
-      UL90.DP[j,i] <- round(quantile(dfB[, no.group*length(par.label)+(i-1)*length(DP.name)+j],c(0.95), na.rm = TRUE), digits=4)
-      UL95.DP[j,i] <- round(quantile(dfB[, no.group*length(par.label)+(i-1)*length(DP.name)+j],c(0.975), na.rm = TRUE), digits=4)
-      UL99.DP[j,i] <- round(quantile(dfB[, no.group*length(par.label)+(i-1)*length(DP.name)+j],c(0.995), na.rm = TRUE), digits=4)
+    for (j in 1: nrow(est.DP)) {
+      Final.DP[j,i] <- as.numeric(dfE[no.group*length(label_par)+(i-1)*nrow(est.DP)+j])
+      LL99.DP[j,i] <- round(quantile(dfB[, no.group*length(label_par)+(i-1)*nrow(est.DP)+j],c(0.005), na.rm = TRUE), digits=4)
+      LL95.DP[j,i] <- round(quantile(dfB[, no.group*length(label_par)+(i-1)*nrow(est.DP)+j],c(0.025), na.rm = TRUE), digits=4)
+      LL90.DP[j,i] <- round(quantile(dfB[, no.group*length(label_par)+(i-1)*nrow(est.DP)+j],c(0.05), na.rm = TRUE), digits=4)
+      UL90.DP[j,i] <- round(quantile(dfB[, no.group*length(label_par)+(i-1)*nrow(est.DP)+j],c(0.95), na.rm = TRUE), digits=4)
+      UL95.DP[j,i] <- round(quantile(dfB[, no.group*length(label_par)+(i-1)*nrow(est.DP)+j],c(0.975), na.rm = TRUE), digits=4)
+      UL99.DP[j,i] <- round(quantile(dfB[, no.group*length(label_par)+(i-1)*nrow(est.DP)+j],c(0.995), na.rm = TRUE), digits=4)
     } # end loop j
   } # end loop i
 
   ## == Start the DP.no loop for CompareParameters == ##
-  for (DP.no in 1: no.DP) {
+  for (DP.no in 1: nrow(est.DP)) {
 
     boot.dif.DP <- matrix(0, bootno, no.dif)  # Create bootstrap difference matrix
     samp.dif.DP <- matrix(0, no.group, no.group) # Create sample difference matrix
@@ -4305,8 +4224,8 @@ CompareParameters <- function(model.PMI, model.PATH, data.source, Groups, Cluste
     comp = 0
     for (r in 1:(no.group-1)) {  ## r is referent group
       for (a in (r+1):no.group) {  ## a is argument group
-        kr.DP <<- no.group*length(par.label)+(r-1)*length(DP.name)  ## location of DP before r group
-        ka.DP <<- no.group*length(par.label)+(a-1)*length(DP.name)  ## location of DP before a group
+        kr.DP <<- no.group*length(label_par)+(r-1)*nrow(est.DP)  ## location of DP before r group
+        ka.DP <<- no.group*length(label_par)+(a-1)*nrow(est.DP)  ## location of DP before a group
         comp = comp + 1
         boot.dif.DP[,comp] <- dfB[,(kr.DP+DP.no)] - dfB[,(ka.DP+DP.no)]
         samp.dif.DP[r,a] <- as.numeric(dfE[kr.DP+DP.no] - dfE[ka.DP+DP.no])
@@ -4460,7 +4379,7 @@ MLCompareLoadings <- function(model, data.source, mL2.variables=NULL, Cluster="N
     for (j in 1:no.items[i]) {
       if (names.item.l1[[i]][[j]] %in% mL2.variables) names.item.l1[[i]][[j]] <- paste0("gmc_", names.item.l1[[i]][[j]])
       if (names.item.l2[[i]][[j]] %in% mL2.variables) names.item.l2[[i]][[j]] <- paste0("gm_", names.item.l2[[i]][[j]])
-    } 
+    }
   }
 
 
@@ -4496,7 +4415,7 @@ MLCompareLoadings <- function(model, data.source, mL2.variables=NULL, Cluster="N
                               data.source,
                               estimator = 'MLR',
                               cluster=Cluster,
-                              verbose = FALSE, 
+                              verbose = FALSE,
                               optim.method = 'em',
                               em.args = list(max_iter=20000))
 
