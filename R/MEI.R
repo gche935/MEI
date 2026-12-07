@@ -3943,7 +3943,7 @@ CompareMeans <- function(model.PMI, data.source, Groups, Cluster="NULL", Bootstr
 #'
 #'
 #' @param model.PMI Partial metric invariance model (PMI.Model.R from CompareLoadings() or user-specified).
-#' @param model.PATH model with defined parameters.
+#' @param model.DP model with defined parameters.
 #' @param data.source A data frame containing the observed variables used in the model.
 #' @param Groups Grouping variable for cross-group comparisons.
 #' @param Cluster Cluster variable for nested data. The Monte Carlo simulation method should be used for nested data.
