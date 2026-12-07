@@ -3971,13 +3971,13 @@ CompareMeans <- function(model.PMI, data.source, Groups, Cluster="NULL", Bootstr
 #' ## ===== Compare Parameters ===== ##
 #' # -- Specify Path model - model.PATH (model.DP) [OrgSize and Tenure are control variables] -- #
 #' model.DP <- '
-#'   Wellbeing ~ Xb1*Engagement + Xc1*WorkLifeConflict + Xd1*OrgSize + Xe1*Tenure
-#'   Engagement ~ Xa1*WorkLifeConflict
+#'   Wellbeing ~ b1*Engagement + c1*WorkLifeConflict + d1*OrgSize + e1*Tenure
+#'   Engagement ~ a1*WorkLifeConflict
 #'
 #'  # Defined Parameters #
-#'  IndirectP := Xa1*Xb1  # Indirect effect
-#'  DirectP := Xc1  # Direct effect
-#'  Total := Xa1*Xb1 + Xc1  # Total effect
+#'  IndirectP := a1*b1  # Indirect effect
+#'  DirectP := c1  # Direct effect
+#'  Total := a1*b1 + c1  # Total effect
 #' '
 #'
 #' # -- Run function CompareParameters using  Monte Carlo simulation -- #
